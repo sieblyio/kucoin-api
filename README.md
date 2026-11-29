@@ -21,6 +21,8 @@
 
 Updated & performant JavaScript & Node.js SDK for the KuCoin REST APIs and WebSockets.
 
+KuCoin lists `kucoin-api` as an official JavaScript SDK for its Unified Trading Account (UTA) and Classic Spot, Margin and Futures APIs, built through a technical collaboration with Siebly. See the [KuCoin x Siebly announcement](https://www.kucoin.com/blog/en-kucoin-x-siebly-building-javascript-sdks-for-developers) on the KuCoin blog.
+
 Take a look at our dedicated [KuCoin API quickstart guides for major frameworks and JavaScript runtimes](#frameworks--quickstart-guides).
 
 - Professional, robust & performant KuCoin SDK with extensive production use in live trading environments.
