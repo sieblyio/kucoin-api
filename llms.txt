@@ -10048,505 +10048,6 @@ getMarkupFee(
   ): Promise<APISuccessResponse<GetBrokerMarkupFeeResponse>>
 
 ================
-File: src/lib/BaseRestClient.ts
-================
-/* eslint-disable no-unused-vars */
-import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
-// NOTE: https.Agent is Node.js-only and not available in browser environments
-// Browser builds (via webpack) exclude this module - see webpack.config.js fallback settings
-import https from 'https';
-⋮----
-import { neverGuard } from './misc-util.js';
-import {
-  APIIDFutures,
-  APIIDFuturesSign,
-  APIIDMain,
-  APIIDMainSign,
-  CustomFetchRequestInit,
-  getRestBaseUrl,
-  InternalRequestContext,
-  isMainSignClientType,
-  RestClientOptions,
-  RestClientType,
-  serializeParams,
-} from './requestUtils.js';
-import {
-  checkWebCryptoAPISupported,
-  SignAlgorithm,
-  SignEncodeMethod,
-  signMessage,
-} from './webCryptoAPI.js';
-⋮----
-export interface SignedRequest<T extends object | undefined = {}> {
-  originalParams: T;
-  paramsWithSign?: T & { sign: string };
-  serializedParams: string;
-  sign: string;
-  queryParamsWithSign: string;
-  timestamp: number;
-  recvWindow: number;
-}
-⋮----
-interface UnsignedRequest<T extends object | undefined = {}> {
-  originalParams: T;
-  paramsWithSign: T;
-}
-⋮----
-type SignMethod = 'kucoin';
-⋮----
-// request: {
-//   url: response.config.url,
-//   method: response.config.method,
-//   data: response.config.data,
-//   headers: response.config.headers,
-// },
-⋮----
-export abstract class BaseRestClient
-⋮----
-/** Defines the client type (affecting how requests & signatures behave) */
-abstract getClientType(): RestClientType;
-⋮----
-/**
-   * Create an instance of the REST client. Pass API credentials in the object in the first parameter.
-   * @param {RestClientOptions} [restClientOptions={}] options to configure REST API connectivity
-   * @param {AxiosRequestConfig} [networkOptions={}] HTTP networking options for axios
-   */
-constructor(
-    restClientOptions: RestClientOptions = {},
-    networkOptions: AxiosRequestConfig = {},
-  )
-⋮----
-/** Throw errors if any request params are empty */
-⋮----
-/** in ms == 5 minutes by default */
-⋮----
-/** inject custom rquest options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
-⋮----
-// If AU market, this ensures market data API calls return correct AU-specific data (e.g. correct trading pairs, tickers, etc).
-⋮----
-// If enabled, configure a https agent with keepAlive enabled
-// NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
-// as the 'https' module is excluded via webpack fallback configuration.
-// Browser connection pooling is handled automatically by the browser itself.
-⋮----
-// Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting an existing https agent completely
-⋮----
-// For more advanced configuration, raise an issue on GitHub or use the "networkOptions"
-// parameter to define a custom httpsAgent with the desired properties
-⋮----
-// Check Web Crypto API support when credentials are provided
-⋮----
-// Throw if one of the 3 values is missing, but at least one of them is set
-⋮----
-/**
-   * Generates a timestamp for signing API requests.
-   *
-   * This method can be overridden or customized using `customTimestampFn`
-   * to implement a custom timestamp synchronization mechanism.
-   * If no custom function is provided, it defaults to the current system time.
-   */
-private getSignTimestampMs(): number
-⋮----
-private hasValidCredentials()
-⋮----
-setAccessToken(newAccessToken: string)
-⋮----
-hasAccessToken(): boolean
-⋮----
-get(endpoint: string, params?: any)
-⋮----
-post(endpoint: string, params?: any)
-⋮----
-getPrivate(endpoint: string, params?: any)
-⋮----
-postPrivate(
-    endpoint: string,
-    params?: any,
-    internalReqContext?: InternalRequestContext,
-  )
-⋮----
-deletePrivate(endpoint: string, params?: any)
-⋮----
-/**
-   * @private Make a HTTP request to a specific endpoint. Private endpoint API calls are automatically signed.
-   */
-private async _call(
-    method: Method,
-    endpoint: string,
-    params?: any,
-    isPublicApi?: boolean,
-    internalReqContext?: InternalRequestContext,
-  ): Promise<any>
-⋮----
-// Sanity check to make sure it's only ever prefixed by one forward slash
-⋮----
-// Build a request and handle signature process
-⋮----
-// Dispatch request
-// Await outside the exception handler so the fetcher's own errors remain unchanged.
-⋮----
-// Throw if API returns an error (e.g. insufficient balance)
-⋮----
-private async callCustomFetch(
-    options: AxiosRequestConfig,
-    requestParams: any,
-  ): Promise<
-    Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
-  >
-⋮----
-// Preserve non-JSON responses as text, as axios does by default.
-⋮----
-/**
-   * @private generic handler to parse request exceptions
-   */
-parseException(e: any, requestParams: any): unknown
-⋮----
-// Something happened in setting up the request that triggered an error
-⋮----
-// request made but no response received
-⋮----
-// The request was made and the server responded with a status code
-// that falls out of the range of 2xx
-⋮----
-// console.error('err: ', response?.data);
-⋮----
-// Prevent credentials from leaking into error messages
-⋮----
-private async signMessage(
-    paramsStr: string,
-    secret: string,
-    method: SignEncodeMethod,
-    algorithm: SignAlgorithm,
-  ): Promise<string>
-⋮----
-/**
-   * @private sign request and set recv window
-   */
-private async signRequest<T extends object | undefined = {}>(
-    data: T,
-    endpoint: string,
-    method: Method,
-    signMethod: SignMethod,
-  ): Promise<SignedRequest<T>>
-⋮----
-// Only sign when no access token is provided
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: true,
-  ): Promise<UnsignedRequest<TParams>>;
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: false | undefined,
-  ): Promise<SignedRequest<TParams>>;
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: boolean,
-  )
-⋮----
-/** Returns an axios request object. Handles signing process automatically if this is a private API call */
-private async buildRequest(
-    method: Method,
-    endpoint: string,
-    url: string,
-    params?: any,
-    isPublicApi?: boolean,
-    internalReqContext?: InternalRequestContext,
-  ): Promise<AxiosRequestConfig>
-⋮----
-// Support for Authorization header, if provided:
-// https://github.com/tiagosiebler/kucoin-api/issues/2
-// Use restClient.setAccessToken(newToken), if you need to store a new access token
-
-================
-File: src/types/websockets/ws-events.ts
-================
-export interface WsDataEvent<TData = any, TWSKey = string> {
-  data: TData;
-  table: string;
-  wsKey: TWSKey;
-}
-⋮----
-export interface MessageEventLike<TDataType = string> {
-  target: WebSocket;
-  type: 'message';
-  data: TDataType;
-}
-⋮----
-export function isMessageEvent(msg: unknown): msg is MessageEventLike
-⋮----
-/**
- * UTA WebSocket private balance push (`channel: balance`).
- * Field `cS` added 2026.07.01 (platform-level margin collateral status).
- * @see https://www.kucoin.com/docs-new/3470231w0
- */
-export interface WsUTABalancePushData {
-  U: number | string;
-  a: string;
-  b: string;
-  c: string;
-  e?: string;
-  h: string;
-  l?: string;
-  /** Platform-level margin collateral status (UNIFIED balance pushes) */
-  cS?: string;
-}
-⋮----
-/** Platform-level margin collateral status (UNIFIED balance pushes) */
-⋮----
-export interface WsUTABalancePush {
-  P: number;
-  T: string;
-  d: WsUTABalancePushData;
-}
-⋮----
-/**
- * UTA WebSocket private position push (`channel: position` / `positionAll`).
- * Fields `pM` and `r` added 2026.06.03; `adl` added 2026.05.15.
- * @see https://www.kucoin.com/docs-new/3470233w0
- */
-export interface WsUTAPositionPushData {
-  O?: number;
-  U: number;
-  l?: string;
-  q: string;
-  s: string;
-  bP?: string;
-  eP?: string;
-  iM?: string;
-  lP?: string;
-  mM: string;
-  /** Mark price */
-  mP?: string;
-  pV?: string;
-  pi?: string;
-  mmr?: string;
-  mtM?: string;
-  rPL?: string;
-  uPL?: string;
-  /** Margin occupied by the futures position (as of 2026.06.03) */
-  pM?: string;
-  /** Isolated futures risk ratio, e.g. 0.65 = 65% (as of 2026.06.03) */
-  r?: string;
-  /** ADL ranking percentile, e.g. 0.46 = 46% (as of 2026.05.15) */
-  adl?: string;
-}
-⋮----
-/** Mark price */
-⋮----
-/** Margin occupied by the futures position (as of 2026.06.03) */
-⋮----
-/** Isolated futures risk ratio, e.g. 0.65 = 65% (as of 2026.06.03) */
-⋮----
-/** ADL ranking percentile, e.g. 0.46 = 46% (as of 2026.05.15) */
-⋮----
-export interface WsUTAPositionPush {
-  P: number;
-  T: string;
-  d: WsUTAPositionPushData;
-}
-⋮----
-/**
- * UTA WebSocket private funding fee settlement channels. Added 2026.11.06.
- * @see https://www.kucoin.com/docs-new/3470415w0
- */
-export type WsUTAFundingFeeSettleTopic =
-  | 'fundingFeeSettle'
-  | 'fundingFeeSettleAll';
-⋮----
-export interface WsUTAFundingFeeSettlePushData {
-  s: string;
-  mp: string;
-  q: string;
-  mM: string;
-  sc: string;
-  ft: number;
-  ff: string;
-  fr: string;
-  pV: string;
-}
-⋮----
-export interface WsUTAFundingFeeSettlePush {
-  P: number;
-  T: WsUTAFundingFeeSettleTopic;
-  d: WsUTAFundingFeeSettlePushData;
-}
-⋮----
-/**
- * UTA WebSocket public Funding Fee channel (`channel: fundingFee`, FUTURES).
- * Added 2026.07.01.
- */
-export interface WsUTAFundingFeePublicPush {
-  T: string;
-  P: number;
-  d: {
-    s: string;
-    fR?: string;
-    fT?: number;
-    /** Current funding rate (UTA V2 `funding-fee` channel) */
-    fr?: string;
-    /** Funding time (UTA V2) */
-    ft?: number;
-    /** Last settled funding fee rate (UTA V2 2026.08.27) */
-    lfr?: string;
-    nt?: number;
-    gl?: number;
-    fc?: string;
-    ff?: string;
-    M?: number;
-    [key: string]: string | number | boolean | undefined;
-  };
-}
-⋮----
-/** Current funding rate (UTA V2 `funding-fee` channel) */
-⋮----
-/** Funding time (UTA V2) */
-⋮----
-/** Last settled funding fee rate (UTA V2 2026.08.27) */
-⋮----
-/**
- * UTA WebSocket public All Funding Fee Rates channel (`channel: funding-fee-all-symbols`).
- * Added 2026.08.27.
- * @see https://www.kucoin.com/docs-new/3470412w0
- */
-export interface WsUTAAllFundingFeeRatesPublicPush {
-  T: string;
-  P: number;
-  d: WsUTAFundingFeePublicPush['d'][];
-}
-⋮----
-/**
- * UTA WebSocket private execution push (`channel: execution`).
- * Field `fP` added 2026.09.21. Empty before 2026.09.05 (UTC-8).
- * When fT is ADL/LIQUID/SETTLEMENT, q is a positive value (2026.08.20).
- * @see https://www.kucoin.com/docs-new/3470407w0
- */
-export interface WsUTAExecutionPushData {
-  oi?: string;
-  s?: string;
-  S?: string;
-  oT?: string;
-  p?: string;
-  q?: string;
-  ti?: string;
-  E?: number;
-  lR?: string;
-  f?: string;
-  fC?: string;
-  fT?: string;
-  ci?: string;
-  /** Fill PnL. Empty string when data is before 2026.09.05 (UTC-8) */
-  fP?: string;
-  [key: string]: string | number | boolean | undefined;
-}
-⋮----
-/** Fill PnL. Empty string when data is before 2026.09.05 (UTC-8) */
-⋮----
-export interface WsUTAExecutionPush {
-  T: string;
-  P: number;
-  d: WsUTAExecutionPushData;
-}
-⋮----
-/**
- * UTA WebSocket private order push (`channel: order` / `orderAll`).
- * Field `brokerTag` added 2026.09.21.
- * @see https://www.kucoin.com/docs-new/3470228w0
- */
-export interface WsUTAOrderPushData {
-  brokerTag?: string;
-  [key: string]: string | number | boolean | undefined;
-}
-⋮----
-export interface WsUTAOrderPush {
-  T: string;
-  P: number;
-  d: WsUTAOrderPushData;
-}
-⋮----
-/**
- * UTA WebSocket public Mark Price channel (`channel: markPrice`, FUTURES).
- * Added 2026.07.01.
- */
-export interface WsUTAMarkPricePublicPush {
-  T: string;
-  P: number;
-  d: {
-    s: string;
-    mP?: string;
-    M?: number;
-    [key: string]: string | number | boolean | undefined;
-  };
-}
-⋮----
-/**
- * UTA WebSocket public Call Auction Info channel (`channel: callAuctionInfo`).
- * Added 2026.07.17.
- * @see https://www.kucoin.com/docs-new/3470268w0
- */
-export interface WsUTACallAuctionInfoPublicPush {
-  T: string;
-  t?: string;
-  P: number;
-  d: {
-    s: string;
-    /** Estimated price */
-    eq?: number | string;
-    /** Estimated size */
-    es?: number | string;
-    /** Sell order range low price */
-    slp?: number | string;
-    /** Sell order range high price */
-    shp?: number | string;
-    /** Buy order range low price */
-    blp?: number | string;
-    /** Buy order range high price */
-    bhp?: number | string;
-    ts?: number;
-    [key: string]: string | number | boolean | undefined;
-  };
-}
-⋮----
-/** Estimated price */
-⋮----
-/** Estimated size */
-⋮----
-/** Sell order range low price */
-⋮----
-/** Sell order range high price */
-⋮----
-/** Buy order range low price */
-⋮----
-/** Buy order range high price */
-⋮----
-/**
- * Classic futures WebSocket `/contract/positionAll` funding fee settlement push.
- * `symbol` added to `data` field 2026.07.01.
- * @see https://www.kucoin.com/docs-new/3470088w0
- */
-export interface WsClassicFuturesFundingFeeSettlement {
-  topic: string;
-  subject: 'funding.begin' | 'funding.end';
-  data: {
-    symbol: string;
-    fundingTime: number;
-    fundingRate: number;
-    timestamp: number;
-  };
-}
-
-================
 File: src/FuturesClient.ts
 ================
 import { nanoid } from 'nanoid';
@@ -11784,6 +11285,234 @@ protected async getWsAuthRequestEvent(
 // Don't send anything for all other WS connections, since they auth as part of the connection (not after connect). Returning an empty value here will short-circuit the assertIsAuthenticated workflow.
 
 ================
+File: src/lib/BaseRestClient.ts
+================
+/* eslint-disable no-unused-vars */
+import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
+// NOTE: https.Agent is Node.js-only and not available in browser environments
+// Browser builds (via webpack) exclude this module - see webpack.config.js fallback settings
+import https from 'https';
+⋮----
+import { neverGuard } from './misc-util.js';
+import {
+  APIIDFutures,
+  APIIDFuturesSign,
+  APIIDMain,
+  APIIDMainSign,
+  CustomFetchRequestInit,
+  getRestBaseUrl,
+  InternalRequestContext,
+  isMainSignClientType,
+  RestClientOptions,
+  RestClientType,
+  serializeParams,
+} from './requestUtils.js';
+import {
+  checkWebCryptoAPISupported,
+  SignAlgorithm,
+  SignEncodeMethod,
+  signMessage,
+} from './webCryptoAPI.js';
+⋮----
+export interface SignedRequest<T extends object | undefined = {}> {
+  originalParams: T;
+  paramsWithSign?: T & { sign: string };
+  serializedParams: string;
+  sign: string;
+  queryParamsWithSign: string;
+  timestamp: number;
+  recvWindow: number;
+}
+⋮----
+interface UnsignedRequest<T extends object | undefined = {}> {
+  originalParams: T;
+  paramsWithSign: T;
+}
+⋮----
+type SignMethod = 'kucoin';
+⋮----
+// request: {
+//   url: response.config.url,
+//   method: response.config.method,
+//   data: response.config.data,
+//   headers: response.config.headers,
+// },
+⋮----
+export abstract class BaseRestClient
+⋮----
+/** Defines the client type (affecting how requests & signatures behave) */
+abstract getClientType(): RestClientType;
+⋮----
+/**
+   * Create an instance of the REST client. Pass API credentials in the object in the first parameter.
+   * @param {RestClientOptions} [restClientOptions={}] options to configure REST API connectivity
+   * @param {AxiosRequestConfig} [networkOptions={}] HTTP networking options for axios
+   */
+constructor(
+    restClientOptions: RestClientOptions = {},
+    networkOptions: AxiosRequestConfig = {},
+  )
+⋮----
+/** Throw errors if any request params are empty */
+⋮----
+/** in ms == 5 minutes by default */
+⋮----
+/** inject custom rquest options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
+⋮----
+// If AU market, this ensures market data API calls return correct AU-specific data (e.g. correct trading pairs, tickers, etc).
+⋮----
+// If enabled, configure a https agent with keepAlive enabled
+// NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
+// as the 'https' module is excluded via webpack fallback configuration.
+// Browser connection pooling is handled automatically by the browser itself.
+⋮----
+// Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting an existing https agent completely
+⋮----
+// For more advanced configuration, raise an issue on GitHub or use the "networkOptions"
+// parameter to define a custom httpsAgent with the desired properties
+⋮----
+// Check Web Crypto API support when credentials are provided
+⋮----
+// Throw if one of the 3 values is missing, but at least one of them is set
+⋮----
+/**
+   * Generates a timestamp for signing API requests.
+   *
+   * This method can be overridden or customized using `customTimestampFn`
+   * to implement a custom timestamp synchronization mechanism.
+   * If no custom function is provided, it defaults to the current system time.
+   */
+private getSignTimestampMs(): number
+⋮----
+private hasValidCredentials()
+⋮----
+setAccessToken(newAccessToken: string)
+⋮----
+hasAccessToken(): boolean
+⋮----
+get(endpoint: string, params?: any)
+⋮----
+post(endpoint: string, params?: any)
+⋮----
+getPrivate(endpoint: string, params?: any)
+⋮----
+postPrivate(
+    endpoint: string,
+    params?: any,
+    internalReqContext?: InternalRequestContext,
+  )
+⋮----
+deletePrivate(endpoint: string, params?: any)
+⋮----
+/**
+   * @private Make a HTTP request to a specific endpoint. Private endpoint API calls are automatically signed.
+   */
+private async _call(
+    method: Method,
+    endpoint: string,
+    params?: any,
+    isPublicApi?: boolean,
+    internalReqContext?: InternalRequestContext,
+  ): Promise<any>
+⋮----
+// Sanity check to make sure it's only ever prefixed by one forward slash
+⋮----
+// Build a request and handle signature process
+⋮----
+// Dispatch request
+// Await outside the exception handler so the fetcher's own errors remain unchanged.
+⋮----
+// Throw if API returns an error (e.g. insufficient balance)
+⋮----
+private async callCustomFetch(
+    options: AxiosRequestConfig,
+    requestParams: any,
+  ): Promise<
+    Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
+  >
+⋮----
+// Preserve non-JSON responses as text, as axios does by default.
+⋮----
+/**
+   * @private generic handler to parse request exceptions
+   */
+parseException(e: any, requestParams: any): unknown
+⋮----
+// Something happened in setting up the request that triggered an error
+⋮----
+// Preserve non-axios errors without exposing axios request credentials.
+⋮----
+// request made but no response received
+⋮----
+// The request was made and the server responded with a status code
+// that falls out of the range of 2xx
+⋮----
+// console.error('err: ', response?.data);
+⋮----
+// Prevent credentials from leaking into error messages
+⋮----
+private getDiagnosticRequestOptions()
+⋮----
+// Exclude credentials, custom signers, URLs, headers, and unknown options.
+⋮----
+private async signMessage(
+    paramsStr: string,
+    secret: string,
+    method: SignEncodeMethod,
+    algorithm: SignAlgorithm,
+  ): Promise<string>
+⋮----
+/**
+   * @private sign request and set recv window
+   */
+private async signRequest<T extends object | undefined = {}>(
+    data: T,
+    endpoint: string,
+    method: Method,
+    signMethod: SignMethod,
+  ): Promise<SignedRequest<T>>
+⋮----
+// Only sign when no access token is provided
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: true,
+  ): Promise<UnsignedRequest<TParams>>;
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: false | undefined,
+  ): Promise<SignedRequest<TParams>>;
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: boolean,
+  )
+⋮----
+/** Returns an axios request object. Handles signing process automatically if this is a private API call */
+private async buildRequest(
+    method: Method,
+    endpoint: string,
+    url: string,
+    params?: any,
+    isPublicApi?: boolean,
+    internalReqContext?: InternalRequestContext,
+  ): Promise<AxiosRequestConfig>
+⋮----
+// Support for Authorization header, if provided:
+// https://github.com/tiagosiebler/kucoin-api/issues/2
+// Use restClient.setAccessToken(newToken), if you need to store a new access token
+
+================
 File: src/lib/requestUtils.ts
 ================
 import { neverGuard } from './misc-util.js';
@@ -12006,6 +11735,283 @@ export function getRestBaseUrl(
 ): string
 ⋮----
 // Override to EU URL for EU regional users
+
+================
+File: src/types/websockets/ws-events.ts
+================
+export interface WsDataEvent<TData = any, TWSKey = string> {
+  data: TData;
+  table: string;
+  wsKey: TWSKey;
+}
+⋮----
+export interface MessageEventLike<TDataType = string> {
+  target: WebSocket;
+  type: 'message';
+  data: TDataType;
+}
+⋮----
+export function isMessageEvent(msg: unknown): msg is MessageEventLike
+⋮----
+/**
+ * UTA WebSocket private balance push (`channel: balance`).
+ * Field `cS` added 2026.07.01 (platform-level margin collateral status).
+ * @see https://www.kucoin.com/docs-new/3470231w0
+ */
+export interface WsUTABalancePushData {
+  U: number | string;
+  a: string;
+  b: string;
+  c: string;
+  e?: string;
+  h: string;
+  l?: string;
+  /** Platform-level margin collateral status (UNIFIED balance pushes) */
+  cS?: string;
+}
+⋮----
+/** Platform-level margin collateral status (UNIFIED balance pushes) */
+⋮----
+export interface WsUTABalancePush {
+  P: number;
+  T: string;
+  d: WsUTABalancePushData;
+}
+⋮----
+/**
+ * UTA WebSocket private position push (`channel: position` / `positionAll`).
+ * Fields `pM` and `r` added 2026.06.03; `adl` added 2026.05.15.
+ * @see https://www.kucoin.com/docs-new/3470233w0
+ */
+export interface WsUTAPositionPushData {
+  O?: number;
+  U: number;
+  l?: string;
+  q: string;
+  s: string;
+  bP?: string;
+  eP?: string;
+  iM?: string;
+  lP?: string;
+  mM: string;
+  /** Mark price */
+  mP?: string;
+  pV?: string;
+  pi?: string;
+  mmr?: string;
+  mtM?: string;
+  rPL?: string;
+  uPL?: string;
+  /** Margin occupied by the futures position (as of 2026.06.03) */
+  pM?: string;
+  /** Isolated futures risk ratio, e.g. 0.65 = 65% (as of 2026.06.03) */
+  r?: string;
+  /** ADL ranking percentile, e.g. 0.46 = 46% (as of 2026.05.15) */
+  adl?: string;
+}
+⋮----
+/** Mark price */
+⋮----
+/** Margin occupied by the futures position (as of 2026.06.03) */
+⋮----
+/** Isolated futures risk ratio, e.g. 0.65 = 65% (as of 2026.06.03) */
+⋮----
+/** ADL ranking percentile, e.g. 0.46 = 46% (as of 2026.05.15) */
+⋮----
+export interface WsUTAPositionPush {
+  P: number;
+  T: string;
+  d: WsUTAPositionPushData;
+}
+⋮----
+/**
+ * UTA WebSocket private funding fee settlement channels. Added 2026.11.06.
+ * @see https://www.kucoin.com/docs-new/3470415w0
+ */
+export type WsUTAFundingFeeSettleTopic =
+  | 'fundingFeeSettle'
+  | 'fundingFeeSettleAll';
+⋮----
+export interface WsUTAFundingFeeSettlePushData {
+  s: string;
+  mp: string;
+  q: string;
+  mM: string;
+  sc: string;
+  ft: number;
+  ff: string;
+  fr: string;
+  pV: string;
+}
+⋮----
+export interface WsUTAFundingFeeSettlePush {
+  P: number;
+  T: WsUTAFundingFeeSettleTopic;
+  d: WsUTAFundingFeeSettlePushData;
+}
+⋮----
+/**
+ * UTA WebSocket public Funding Fee channel (`channel: fundingFee`, FUTURES).
+ * Added 2026.07.01.
+ */
+export interface WsUTAFundingFeePublicPush {
+  T: string;
+  P: number;
+  d: {
+    s: string;
+    fR?: string;
+    fT?: number;
+    /** Current funding rate (UTA V2 `funding-fee` channel) */
+    fr?: string;
+    /** Funding time (UTA V2) */
+    ft?: number;
+    /** Last settled funding fee rate (UTA V2 2026.08.27) */
+    lfr?: string;
+    nt?: number;
+    gl?: number;
+    fc?: string;
+    ff?: string;
+    M?: number;
+    [key: string]: string | number | boolean | undefined;
+  };
+}
+⋮----
+/** Current funding rate (UTA V2 `funding-fee` channel) */
+⋮----
+/** Funding time (UTA V2) */
+⋮----
+/** Last settled funding fee rate (UTA V2 2026.08.27) */
+⋮----
+/**
+ * UTA WebSocket public All Funding Fee Rates channel (`channel: funding-fee-all-symbols`).
+ * Added 2026.08.27.
+ * @see https://www.kucoin.com/docs-new/3470412w0
+ */
+export interface WsUTAAllFundingFeeRatesPublicPush {
+  T: string;
+  P: number;
+  d: WsUTAFundingFeePublicPush['d'][];
+}
+⋮----
+/**
+ * UTA WebSocket private execution push (`channel: execution`).
+ * Field `fP` added 2026.09.21. Empty before 2026.09.05 (UTC-8).
+ * When fT is ADL/LIQUID/SETTLEMENT, q is a positive value (2026.08.20).
+ * @see https://www.kucoin.com/docs-new/3470407w0
+ */
+export interface WsUTAExecutionPushData {
+  oi?: string;
+  s?: string;
+  S?: string;
+  oT?: string;
+  p?: string;
+  q?: string;
+  ti?: string;
+  E?: number;
+  lR?: string;
+  f?: string;
+  fC?: string;
+  fT?: string;
+  ci?: string;
+  /** Fill PnL. Empty string when data is before 2026.09.05 (UTC-8) */
+  fP?: string;
+  [key: string]: string | number | boolean | undefined;
+}
+⋮----
+/** Fill PnL. Empty string when data is before 2026.09.05 (UTC-8) */
+⋮----
+export interface WsUTAExecutionPush {
+  T: string;
+  P: number;
+  d: WsUTAExecutionPushData;
+}
+⋮----
+/**
+ * UTA WebSocket private order push (`channel: order` / `orderAll`).
+ * Field `brokerTag` added 2026.09.21.
+ * @see https://www.kucoin.com/docs-new/3470228w0
+ */
+export interface WsUTAOrderPushData {
+  brokerTag?: string;
+  [key: string]: string | number | boolean | undefined;
+}
+⋮----
+export interface WsUTAOrderPush {
+  T: string;
+  P: number;
+  d: WsUTAOrderPushData;
+}
+⋮----
+/**
+ * UTA WebSocket public Mark Price channel (`channel: markPrice`, FUTURES).
+ * Added 2026.07.01.
+ */
+export interface WsUTAMarkPricePublicPush {
+  T: string;
+  P: number;
+  d: {
+    s: string;
+    mP?: string;
+    M?: number;
+    [key: string]: string | number | boolean | undefined;
+  };
+}
+⋮----
+/**
+ * UTA WebSocket public Call Auction Info channel (`channel: callAuctionInfo`).
+ * Added 2026.07.17.
+ * @see https://www.kucoin.com/docs-new/3470268w0
+ */
+export interface WsUTACallAuctionInfoPublicPush {
+  T: string;
+  t?: string;
+  P: number;
+  d: {
+    s: string;
+    /** Estimated price */
+    eq?: number | string;
+    /** Estimated size */
+    es?: number | string;
+    /** Sell order range low price */
+    slp?: number | string;
+    /** Sell order range high price */
+    shp?: number | string;
+    /** Buy order range low price */
+    blp?: number | string;
+    /** Buy order range high price */
+    bhp?: number | string;
+    ts?: number;
+    [key: string]: string | number | boolean | undefined;
+  };
+}
+⋮----
+/** Estimated price */
+⋮----
+/** Estimated size */
+⋮----
+/** Sell order range low price */
+⋮----
+/** Sell order range high price */
+⋮----
+/** Buy order range low price */
+⋮----
+/** Buy order range high price */
+⋮----
+/**
+ * Classic futures WebSocket `/contract/positionAll` funding fee settlement push.
+ * `symbol` added to `data` field 2026.07.01.
+ * @see https://www.kucoin.com/docs-new/3470088w0
+ */
+export interface WsClassicFuturesFundingFeeSettlement {
+  topic: string;
+  subject: 'funding.begin' | 'funding.end';
+  data: {
+    symbol: string;
+    fundingTime: number;
+    fundingRate: number;
+    timestamp: number;
+  };
+}
 
 ================
 File: src/types/websockets/ws-general.ts
@@ -19758,6 +19764,8 @@ const workerClient = new SpotClient({
 The same option works with `FuturesClient`, `BrokerClient`, and `UnifiedAPIClient`. For REST calls made internally by `WebsocketClient`, pass `restOptions: { customFetch: fetch }`.
 
 In this mode, axios-only settings (the second constructor argument, adapters, agents, and interceptors) are not applied, except `timeout`, which becomes an `AbortSignal` when the runtime supports `AbortSignal.timeout()`. Wrappers can supply their own signal or `cache: 'no-store'`. Errors thrown by your fetcher are rethrown unchanged; HTTP and API errors use the SDK's existing exception handling. Binary and multipart request bodies are rejected locally; use the default axios transport for those endpoints.
+
+Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
 
 The structural `CustomFetch`, `CustomFetchRequestInit`, and `CustomFetchResponse` types are exported from the package and do not require the DOM library.
 
