@@ -251,6 +251,8 @@ The same option works with `FuturesClient`, `BrokerClient`, and `UnifiedAPIClien
 
 In this mode, axios-only settings (the second constructor argument, adapters, agents, and interceptors) are not applied, except `timeout`, which becomes an `AbortSignal` when the runtime supports `AbortSignal.timeout()`. Wrappers can supply their own signal or `cache: 'no-store'`. Errors thrown by your fetcher are rethrown unchanged; HTTP and API errors use the SDK's existing exception handling. Binary and multipart request bodies are rejected locally; use the default axios transport for those endpoints.
 
+Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
+
 The structural `CustomFetch`, `CustomFetchRequestInit`, and `CustomFetchResponse` types are exported from the package and do not require the DOM library.
 
 ## WebSockets
