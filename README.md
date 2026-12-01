@@ -175,7 +175,7 @@ The SDK provides dedicated REST clients for different trading products:
 - **SpotClient** - for spot trading and margin operations
 - **FuturesClient** - for futures trading operations
 - **BrokerClient** - for broker and sub-account management
-- **UnifiedAPIClient** - for unified market data access across all trading products
+- **UnifiedAPIClient** - for KuCoin's UTA API (previously called the Pro API): unified account management, positions, orders, and market data across spot, futures, and margin
 
 ### Spot & Margin Trading
 
@@ -225,7 +225,11 @@ Use the `BrokerClient` for broker and sub-account management operations. See [Br
 
 ### Unified API
 
-The `UnifiedAPIClient` provides access to KuCoin's Unified API endpoints, which offer streamlined market data access across Spot, Futures, and Margin trading products. It doesn't serve a purpose of a UTA account(Unified trading account) - but it is a new generation of API endpoints generalised for all trading products.
+The `UnifiedAPIClient` covers KuCoin's [UTA API](https://www.kucoin.com/docs-new/introduction-uta) (`/api/ua/...`), previously called the Pro API. It supports unified accounts (account overview, positions, and orders), plus market data across spot, futures, and margin.
+
+Classic accounts can pass `'classic'` to methods that accept an `accountMode` argument. KuCoin has put classic account support in the UTA API into [maintenance mode](https://www.kucoin.com/docs-new/change-log) and recommends the Classic API for classic accounts; use `SpotClient` / `FuturesClient` for those accounts.
+
+UTA order endpoints require an API key with KuCoin's **Unified** permission; see [Place Order](https://www.kucoin.com/docs-new/v2/rest/ua/place-order).
 
 ## WebSockets
 
