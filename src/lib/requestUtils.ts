@@ -30,6 +30,27 @@ const kucoinURLMap: Record<RestClientType, string> = {
 
 export type APIRegion = 'global' | 'EU' | 'AU';
 
+/* eslint-disable no-unused-vars -- Parameter names describe structural fetch types. */
+export interface CustomFetchRequestInit {
+  method: string;
+  headers: Record<string, string>;
+  body?: string;
+  signal?: AbortSignal;
+}
+
+export interface CustomFetchResponse {
+  status: number;
+  statusText: string;
+  headers: { forEach(callback: (value: string, key: string) => void): void };
+  text(): Promise<string>;
+}
+
+export type CustomFetch = (
+  url: string,
+  init: CustomFetchRequestInit,
+) => Promise<CustomFetchResponse>;
+/* eslint-enable no-unused-vars */
+
 export interface RestClientOptions {
   /** Your API key */
   apiKey?: string;
@@ -74,6 +95,16 @@ export interface RestClientOptions {
 
   /** Default: true. whether to try and post-process request exceptions (and throw them). */
   parseExceptions?: boolean;
+
+  /**
+   * Optional. When set, REST requests use this fetch-compatible function instead of axios.
+   * Pass the runtime's native fetch or a wrapper (e.g. a Cloudflare Workers service binding,
+   * or a fetcher that adds an AbortSignal or cache: 'no-store'). Default: unset (axios).
+   * Axios-only settings (networkOptions/second constructor argument, adapters, agents,
+   * interceptors) are not applied, except timeout, which becomes an AbortSignal when
+   * the runtime supports AbortSignal.timeout().
+   */
+  customFetch?: CustomFetch;
 
   customTimestampFn?: () => number;
 

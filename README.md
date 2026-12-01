@@ -63,6 +63,7 @@ Take a look at our dedicated [KuCoin API quickstart guides for major frameworks 
     - [Futures Trading](#futures-trading)
     - [Broker Operations](#broker-operations)
     - [Unified API](#unified-api)
+    - [Edge runtimes / native fetch (optional)](#edge-runtimes--native-fetch-optional)
   - [WebSockets](#websockets)
     - [WebSocket Consumers](#websocket-consumers)
       - [Public WebSocket Streams](#public-websocket-streams)
@@ -230,6 +231,27 @@ The `UnifiedAPIClient` covers KuCoin's [UTA API](https://www.kucoin.com/docs-new
 Classic accounts can pass `'classic'` to methods that accept an `accountMode` argument. KuCoin has put classic account support in the UTA API into [maintenance mode](https://www.kucoin.com/docs-new/change-log) and recommends the Classic API for classic accounts; use `SpotClient` / `FuturesClient` for those accounts.
 
 UTA order endpoints require an API key with KuCoin's **Unified** permission; see [Place Order](https://www.kucoin.com/docs-new/v2/rest/ua/place-order).
+
+### Edge runtimes / native fetch (optional)
+
+REST clients use axios by default. To use your runtime's native fetch or your own fetcher, set `customFetch` in the REST client options:
+
+```typescript
+import { SpotClient } from 'kucoin-api';
+
+const client = new SpotClient({ customFetch: fetch });
+
+// Cloudflare Workers with a service binding / egress fetcher:
+const workerClient = new SpotClient({
+  customFetch: (url, init) => env.MY_FETCHER.fetch(url, init),
+});
+```
+
+The same option works with `FuturesClient`, `BrokerClient`, and `UnifiedAPIClient`. For REST calls made internally by `WebsocketClient`, pass `restOptions: { customFetch: fetch }`.
+
+In this mode, axios-only settings (the second constructor argument, adapters, agents, and interceptors) are not applied, except `timeout`, which becomes an `AbortSignal` when the runtime supports `AbortSignal.timeout()`. Wrappers can supply their own signal or `cache: 'no-store'`. Errors thrown by your fetcher are rethrown unchanged; HTTP and API errors use the SDK's existing exception handling. Binary and multipart request bodies are rejected locally; use the default axios transport for those endpoints.
+
+The structural `CustomFetch`, `CustomFetchRequestInit`, and `CustomFetchResponse` types are exported from the package and do not require the DOM library.
 
 ## WebSockets
 
