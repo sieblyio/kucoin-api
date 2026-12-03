@@ -10,12 +10,13 @@ import {
   APIIDFuturesSign,
   APIIDMain,
   APIIDMainSign,
-  CustomFetchRequestInit,
+  assertCustomFetchFnParamsSupported,
   getRestBaseUrl,
   InternalRequestContext,
   isMainSignClientType,
   RestClientOptions,
   RestClientType,
+  sendCustomFetchFn,
   serializeParams,
 } from './requestUtils.js';
 import {
@@ -254,6 +255,10 @@ export abstract class BaseRestClient {
       endpoint.startsWith('/') ? '' : '/',
     );
 
+    if (typeof this.options.customFetchFn === 'function') {
+      assertCustomFetchFnParamsSupported(params);
+    }
+
     // Build a request and handle signature process
     const options = await this.buildRequest(
       method,
@@ -268,20 +273,33 @@ export abstract class BaseRestClient {
       console.log('full request: ', options);
     }
 
-    // Dispatch request
-    // Await outside the exception handler so the fetcher's own errors remain unchanged.
-    return (
-      this.options.customFetch
-        ? Promise.resolve(
-            await this.callCustomFetch(options, {
-              method,
-              endpoint,
-              requestUrl,
-              params,
-            }),
-          )
-        : axios(options)
-    )
+    const requestParams = { method, endpoint, requestUrl, params };
+    let responsePromise;
+    if (typeof this.options.customFetchFn === 'function') {
+      // Await outside the exception handler so the fetcher's own errors remain unchanged.
+      const fetchFn = this.options.customFetchFn;
+      const response = await sendCustomFetchFn(fetchFn, {
+        url: axios.getUri({ url: options.url, params: options.params }),
+        method: options.method,
+        headers: options.headers,
+        data: options.data,
+        timeout: options.timeout,
+      });
+      if (response.status < 200 || response.status >= 300) {
+        this.parseException(
+          {
+            response,
+            message: `Request failed with status code ${response.status}`,
+          },
+          requestParams,
+        );
+      }
+      responsePromise = Promise.resolve(response);
+    } else {
+      responsePromise = axios(options);
+    }
+
+    return responsePromise
       .then((response) => {
         if (response.status == 200) {
           // Throw if API returns an error (e.g. insufficient balance)
@@ -296,89 +314,7 @@ export abstract class BaseRestClient {
         }
         throw { response };
       })
-      .catch((e) =>
-        this.parseException(e, { method, endpoint, requestUrl, params }),
-      );
-  }
-
-  private async callCustomFetch(
-    options: AxiosRequestConfig,
-    requestParams: any,
-  ): Promise<
-    Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
-  > {
-    const body = options.data;
-    if (
-      body != null &&
-      (ArrayBuffer.isView(body) ||
-        [
-          '[object ArrayBuffer]',
-          '[object SharedArrayBuffer]',
-          '[object Blob]',
-          '[object File]',
-          '[object FormData]',
-        ].includes(Object.prototype.toString.call(body)) ||
-        typeof body.pipe === 'function' ||
-        typeof body.getReader === 'function' ||
-        typeof body.getHeaders === 'function')
-    ) {
-      throw new Error(
-        'customFetch does not support binary/multipart request bodies; use the default axios transport for this endpoint',
-      );
-    }
-
-    const headers: Record<string, string> = {
-      Accept: 'application/json, text/plain, */*',
-    };
-    for (const [key, value] of Object.entries(options.headers || {})) {
-      if (value != null && value !== false) {
-        headers[key] = String(value);
-      }
-    }
-    const init: CustomFetchRequestInit = {
-      method: options.method || 'GET',
-      headers,
-    };
-    if (body != null) {
-      init.body = typeof body === 'string' ? body : JSON.stringify(body);
-    }
-    if (
-      options.timeout &&
-      typeof AbortSignal !== 'undefined' &&
-      typeof AbortSignal.timeout === 'function'
-    ) {
-      init.signal = AbortSignal.timeout(options.timeout);
-    }
-
-    const fetchFn = this.options.customFetch!;
-    const res = await fetchFn(
-      axios.getUri({ url: options.url, params: options.params }),
-      init,
-    );
-    const text = await res.text();
-    let data: any = text;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      // Preserve non-JSON responses as text, as axios does by default.
-    }
-    const responseHeaders: Record<string, string> = {};
-    res.headers.forEach((value, key) => {
-      responseHeaders[key.toLowerCase()] = value;
-    });
-    const response = {
-      data,
-      status: res.status,
-      statusText: res.statusText,
-      headers: responseHeaders,
-    };
-    if (res.status < 200 || res.status >= 300) {
-      this.parseException(
-        { response, message: `Request failed with status code ${res.status}` },
-        requestParams,
-      );
-    }
-    return response;
+      .catch((e) => this.parseException(e, requestParams));
   }
 
   /**
