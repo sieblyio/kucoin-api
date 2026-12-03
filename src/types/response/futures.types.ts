@@ -603,7 +603,7 @@ export interface FuturesCurrentFundingRate {
 
 export interface FuturesHistoricFundingRate {
   symbol: string; // Symbol of the contract
-  timePoint: number; // Time point (milliseconds)
+  timepoint: number; // Time point (milliseconds)
   fundingRate: number; // Funding rate
 }
 

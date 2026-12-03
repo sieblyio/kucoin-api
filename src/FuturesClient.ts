@@ -759,6 +759,8 @@ export class FuturesClient extends BaseRestClient {
   /**
    * Get Public Funding History
    * Query the funding rate at each settlement time point within a certain time range of the corresponding contract
+   * Returns at most 100 rows per call, newest first. To page backwards, keep `from`
+   * unchanged and set `to` to the oldest returned `timepoint` minus 1 millisecond.
    */
   getFundingRates(
     params: GetFundingRatesRequest,

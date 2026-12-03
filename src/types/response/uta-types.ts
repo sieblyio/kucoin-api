@@ -182,18 +182,19 @@ export type GetFiatPriceResponseUTA = Record<string, string>;
 
 export interface GetTickerResponseUTA {
   tradeType: string;
-  /** Timestamp in nanoseconds (as of 2026.01.12) */
+  /** Timestamp in nanoseconds (as of 2026.01.12); may exceed Number.MAX_SAFE_INTEGER and lose precision after JSON.parse. */
   ts: number;
   list: TickerUTA[];
 }
 
 export interface TradeUTA {
+  /** Numeric values may exceed Number.MAX_SAFE_INTEGER and lose precision after JSON.parse; use the string tradeId for exact IDs. */
   sequence: string | number;
   tradeId: string;
   price: string;
   size: string;
-  side: 'buy' | 'sell';
-  /** Timestamp in nanoseconds */
+  side: 'BUY' | 'SELL';
+  /** Timestamp in nanoseconds; may exceed Number.MAX_SAFE_INTEGER and lose precision after JSON.parse. */
   ts: number;
   /** Whether it is an RPI trade (Futures only) */
   isRpiTrade?: boolean;
@@ -223,7 +224,7 @@ export interface GetOrderBookResponseUTA {
    * As of 2026.01.17: All values are strings
    */
   asks: string[][];
-  /** Timestamp in nanoseconds (Futures only) */
+  /** Timestamp in nanoseconds (Futures only); may exceed Number.MAX_SAFE_INTEGER and lose precision after JSON.parse. */
   ts?: number;
 }
 

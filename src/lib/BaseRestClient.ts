@@ -10,11 +10,13 @@ import {
   APIIDFuturesSign,
   APIIDMain,
   APIIDMainSign,
+  assertCustomFetchFnParamsSupported,
   getRestBaseUrl,
   InternalRequestContext,
   isMainSignClientType,
   RestClientOptions,
   RestClientType,
+  sendCustomFetchFn,
   serializeParams,
 } from './requestUtils.js';
 import {
@@ -253,6 +255,10 @@ export abstract class BaseRestClient {
       endpoint.startsWith('/') ? '' : '/',
     );
 
+    if (typeof this.options.customFetchFn === 'function') {
+      assertCustomFetchFnParamsSupported(params);
+    }
+
     // Build a request and handle signature process
     const options = await this.buildRequest(
       method,
@@ -267,8 +273,33 @@ export abstract class BaseRestClient {
       console.log('full request: ', options);
     }
 
-    // Dispatch request
-    return axios(options)
+    const requestParams = { method, endpoint, requestUrl, params };
+    let responsePromise;
+    if (typeof this.options.customFetchFn === 'function') {
+      // Await outside the exception handler so the fetcher's own errors remain unchanged.
+      const fetchFn = this.options.customFetchFn;
+      const response = await sendCustomFetchFn(fetchFn, {
+        url: axios.getUri({ url: options.url, params: options.params }),
+        method: options.method,
+        headers: options.headers,
+        data: options.data,
+        timeout: options.timeout,
+      });
+      if (response.status < 200 || response.status >= 300) {
+        this.parseException(
+          {
+            response,
+            message: `Request failed with status code ${response.status}`,
+          },
+          requestParams,
+        );
+      }
+      responsePromise = Promise.resolve(response);
+    } else {
+      responsePromise = axios(options);
+    }
+
+    return responsePromise
       .then((response) => {
         if (response.status == 200) {
           // Throw if API returns an error (e.g. insufficient balance)
@@ -283,9 +314,7 @@ export abstract class BaseRestClient {
         }
         throw { response };
       })
-      .catch((e) =>
-        this.parseException(e, { method, endpoint, requestUrl, params }),
-      );
+      .catch((e) => this.parseException(e, requestParams));
   }
 
   /**
@@ -302,8 +331,18 @@ export abstract class BaseRestClient {
         throw e.message;
       }
 
+      // Preserve non-axios errors without exposing axios request credentials.
+      if (!axios.isAxiosError(e)) {
+        throw e;
+      }
+
       // request made but no response received
-      throw e;
+      throw Object.assign(new Error(e.message), {
+        code: e.code,
+        name: e.name,
+        stack: e.stack,
+        requestOptions: this.getDiagnosticRequestOptions(),
+      });
     }
 
     // The request was made and the server responded with a status code
@@ -324,6 +363,18 @@ export abstract class BaseRestClient {
         apiPassphrase: 'omittedFromError',
       },
       requestParams,
+    };
+  }
+
+  private getDiagnosticRequestOptions() {
+    // Exclude credentials, custom signers, URLs, headers, and unknown options.
+    return {
+      apiKeyVersion: this.options.apiKeyVersion,
+      apiRegion: this.options.apiRegion,
+      strictParamValidation: this.options.strictParamValidation,
+      parseExceptions: this.options.parseExceptions,
+      keepAlive: this.options.keepAlive,
+      keepAliveMsecs: this.options.keepAliveMsecs,
     };
   }
 

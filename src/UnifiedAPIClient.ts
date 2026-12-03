@@ -845,9 +845,13 @@ export class UnifiedAPIClient extends BaseRestClient {
   }
 
   /**
-   * Batch Place Order (Classic)
+   * Batch Place Order
    * This interface can be used for placing batch orders.
-   * URL changed to /api/ua/v2/{accountMode}/order/place-batch as of 2026.01.17.
+   * Warning: unlike placeOrder and other order methods, this defaults to 'classic'.
+   * Unified-account users must explicitly pass 'unified' as the second argument.
+   * The SDK sends classic requests to /api/ua/v1/classic/order/place-batch?tradeType={tradeType}
+   * and unified requests to /api/ua/v2/unified/order/place-batch.
+   * KuCoin documents the classic batch route; unified batch support is not confirmed in its docs.
    * Note: timeInForce supports 'RPI' value for Futures as of 2025.01.02.
    */
   batchPlaceOrder(
