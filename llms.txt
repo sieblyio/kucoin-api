@@ -12020,7 +12020,12 @@ export type WsEventInternalSrc = 'event' | 'function';
 File: src/lib/BaseRestClient.ts
 ================
 /* eslint-disable no-unused-vars */
-import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
+import axios, {
+  AxiosError,
+  AxiosRequestConfig,
+  AxiosResponse,
+  Method,
+} from 'axios';
 // NOTE: https.Agent is Node.js-only and not available in browser environments
 // Browser builds (via webpack) exclude this module - see webpack.config.js fallback settings
 import https from 'https';
@@ -12165,7 +12170,9 @@ parseException(e: any, requestParams: any): unknown
 ⋮----
 // Preserve non-axios errors without exposing axios request credentials.
 ⋮----
-// request made but no response received
+// request made but no response received.
+// Throw a fresh AxiosError so axios.isAxiosError() still holds, without
+// the original config, request or cause (signed headers, keys, URLs).
 ⋮----
 // The request was made and the server responded with a status code
 // that falls out of the range of 2xx
