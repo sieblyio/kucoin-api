@@ -19,6 +19,29 @@ export function isMessageEvent(msg: unknown): msg is MessageEventLike {
   return message['type'] === 'message' && typeof message['data'] === 'string';
 }
 
+type WsUTAOrderBookLevel = [price: string, size: string, rpiSize?: string];
+
+/**
+ * UTA WebSocket public order book push (`channel: obu`).
+ * @see https://www.kucoin.com/docs-new/3470221w0
+ */
+export interface WsUTAOrderBookPush {
+  T: 'obu.SPOT' | 'obu.FUTURES';
+  dp: '1' | '5' | '50' | 'increment' | 'increment@10ms';
+  t: 'snapshot' | 'delta';
+  P: number;
+  d: {
+    /** Starting sequence number */
+    O: number;
+    /** Ending sequence number */
+    C: number;
+    M: number;
+    s: string;
+    a: WsUTAOrderBookLevel[];
+    b: WsUTAOrderBookLevel[];
+  };
+}
+
 /**
  * UTA WebSocket private balance push (`channel: balance`).
  * Field `cS` added 2026.07.01 (platform-level margin collateral status).

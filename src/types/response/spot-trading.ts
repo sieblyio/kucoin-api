@@ -90,7 +90,7 @@ export interface Ticker {
 
 export interface AllTickers {
   time: number;
-  ticker: Ticker[];
+  ticker: AllTickersItem[];
 }
 
 // AllTickers returns different data than asking for one ticker
