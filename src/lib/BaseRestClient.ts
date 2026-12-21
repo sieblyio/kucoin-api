@@ -225,15 +225,15 @@ export abstract class BaseRestClient {
     return !!this.apiAccessToken;
   }
 
-  get(endpoint: string, params?: any) {
+  get(endpoint: string, params?: any): Promise<any> {
     return this._call('GET', endpoint, params, true);
   }
 
-  post(endpoint: string, params?: any) {
+  post(endpoint: string, params?: any): Promise<any> {
     return this._call('POST', endpoint, params, true);
   }
 
-  getPrivate(endpoint: string, params?: any) {
+  getPrivate(endpoint: string, params?: any): Promise<any> {
     return this._call('GET', endpoint, params, false);
   }
 
@@ -241,11 +241,11 @@ export abstract class BaseRestClient {
     endpoint: string,
     params?: any,
     internalReqContext?: InternalRequestContext,
-  ) {
+  ): Promise<any> {
     return this._call('POST', endpoint, params, false, internalReqContext);
   }
 
-  deletePrivate(endpoint: string, params?: any) {
+  deletePrivate(endpoint: string, params?: any): Promise<any> {
     return this._call('DELETE', endpoint, params, false);
   }
 
