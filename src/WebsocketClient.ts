@@ -450,7 +450,7 @@ export class WebsocketClient extends BaseWebsocketClient<WsKey> {
     }
   }
 
-  protected sendPingEvent(wsKey: WsKey) {
+  protected sendPingEvent(wsKey: WsKey): void {
     if (isWSAPIWsKey(wsKey)) {
       return this.tryWsSend(
         wsKey,
