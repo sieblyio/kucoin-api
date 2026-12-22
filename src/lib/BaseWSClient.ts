@@ -305,7 +305,7 @@ export abstract class BaseWebsocketClient<
   public subscribeTopicsForWsKey(
     wsTopicRequests: WsTopicRequestOrStringTopic<WSTopic>[],
     wsKey: TWSKey,
-  ) {
+  ): boolean | Promise<WSConnectedResult | undefined> | Promise<void> {
     const normalisedTopicRequests = getNormalisedTopicRequests(wsTopicRequests);
 
     // Store topics, so future automation (post-auth, post-reconnect) has everything needed to resubscribe automatically
@@ -364,7 +364,7 @@ export abstract class BaseWebsocketClient<
   protected unsubscribeTopicsForWsKey(
     wsTopicRequests: WsTopicRequestOrStringTopic<string>[],
     wsKey: TWSKey,
-  ) {
+  ): Promise<void> | undefined {
     const normalisedTopicRequests = getNormalisedTopicRequests(wsTopicRequests);
 
     // Store topics, so future automation (post-auth, post-reconnect) has everything needed to resubscribe automatically

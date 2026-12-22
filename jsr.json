@@ -1,0 +1,23 @@
+{
+  "name": "@siebly/kucoin-api",
+  "version": "2.8.0",
+  "license": "MIT",
+  "exports": "./src/index.ts",
+  "imports": {
+    "axios": "npm:axios@1.21.1",
+    "events": "node:events",
+    "http": "node:http",
+    "https": "node:https",
+    "isomorphic-ws": "npm:isomorphic-ws@5.0.0",
+    "nanoid": "npm:nanoid@3.3.18"
+  },
+  "publish": {
+    "include": [
+      "jsr.json",
+      "README.md",
+      "LICENSE.md",
+      "llms.txt",
+      "src/**/*.ts"
+    ]
+  }
+}
