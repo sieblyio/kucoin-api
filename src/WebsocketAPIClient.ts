@@ -272,7 +272,7 @@ export class WebsocketAPIClient {
    *
    */
 
-  public connectWSAPI(wsKey: WSAPIWsKey) {
+  public connectWSAPI(wsKey: WSAPIWsKey): Promise<unknown> {
     return this.getWSClient().assertIsAuthenticated(wsKey);
   }
 
