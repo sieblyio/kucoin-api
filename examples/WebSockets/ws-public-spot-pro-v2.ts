@@ -135,7 +135,8 @@ async function start() {
           payload: {
             tradeType: 'SPOT',
             symbol: 'BTC-USDT',
-            depth: '5', // 1 / 5 / 50 / increment
+            // KuCoin recommends increment@10ms for updates. increment is scheduled for deprecation.
+            depth: '5', // 1 / 5 / 50 / increment / increment@10ms
             rpiFilter: 0, // 0：Only NoneRPI orders [Default]  1(Only Support Futures)：NoneRPI+ RPI Orders. When rpiFilter=1, "depth" only supports 5/50.
           },
         },
