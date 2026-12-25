@@ -1,4 +1,4 @@
-# Node.js & JavaScript SDK for KuCoin REST APIs, Websockets & WebSocket API
+# KuCoin TypeScript, JavaScript & Node.js SDK for REST APIs, WebSockets & WebSocket API
 
 [![Build & Test](https://github.com/sieblyio/kucoin-api/actions/workflows/e2etest.yml/badge.svg?branch=master)](https://github.com/sieblyio/kucoin-api/actions/workflows/e2etest.yml)
 [![npm version](https://img.shields.io/npm/v/kucoin-api)][1]
@@ -19,7 +19,7 @@
 
 [1]: https://www.npmjs.com/package/kucoin-api
 
-Updated & performant JavaScript & Node.js SDK for the KuCoin REST APIs and WebSockets.
+Updated & performant TypeScript, JavaScript & Node.js SDK for the KuCoin REST APIs and WebSockets.
 
 Take a look at our dedicated [KuCoin API quickstart guides for major frameworks and JavaScript runtimes](#frameworks--quickstart-guides).
 
