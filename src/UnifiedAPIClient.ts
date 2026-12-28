@@ -70,6 +70,7 @@ import type {
   SetKcsFeeDeductionRequestUTA,
   SetSubAccountsRateLimitRequestUTA,
   SetSubAccountTransferPermissionRequestUTA,
+  SetUnifiedDCPRequestUTA,
   SubmitWithdrawRequestUTA,
 } from './types/request/uta-types.js';
 import type { APISuccessResponse } from './types/response/shared.types.js';
@@ -141,6 +142,7 @@ import type {
   SubmitWithdrawResponseUTA,
   ThirdPartyCustodyCurrencyUTA,
   ThirdPartyCustodyQuotaUTA,
+  UnifiedDCPResponseUTA,
   WithdrawalQuotasUTA,
 } from './types/response/uta-types.js';
 
@@ -289,6 +291,11 @@ export class UnifiedAPIClient extends BaseRestClient {
   /**
    * Get Cross Margin Config
    * Request the configure info of the 'spot cross margin' via this endpoint.
+   *
+   * @deprecated KuCoin lists this Pro V1 endpoint under Abandoned Endpoints.
+   * For Classic margin use SpotClient.getMarginConfigInfo(). For UTA, see
+   * getBorrowableCurrencies() and getBorrowingRatesAndLimits(); there is no
+   * documented one-to-one V2 replacement for the cross-margin configuration.
    */
   getCrossMarginConfig(): Promise<
     APISuccessResponse<GetCrossMarginConfigResponseUTA>
@@ -554,6 +561,10 @@ export class UnifiedAPIClient extends BaseRestClient {
   /**
    * Modify Classic Leverage Margin Cross
    * Update cross-margin leverage on the classic account.
+   * Classic compatibility is in maintenance mode. For Classic use
+   * SpotClient.updateMarginLeverageV3(); for UTA use
+   * {@link modifyUnifiedMarginCrossLeverage}. Verify the different parameters
+   * when migrating.
    */
   modifyClassicMarginCrossLeverage(
     params: ModifyMarginCrossLeverageRequestUTA,
@@ -804,6 +815,9 @@ export class UnifiedAPIClient extends BaseRestClient {
    * Supports RPI (Retail Price Improvement) orders for Futures as of 2025.01.02.
    * Note: timeInForce supports 'RPI' value for Futures only (Phase 1).
    * Note: For Classic mode, tradeType is required in query param.
+   * Classic compatibility is in maintenance mode. For Classic use
+   * SpotClient.submitHFOrder(), SpotClient.submitHFMarginOrder() or
+   * FuturesClient.submitOrder(), depending on the market.
    * Note: For Unified mode, tradeType is sent in the request body (incl. MARGIN as of 2026.04.19).
    * Note: closeOrder supported for closing futures position by symbol.
    */
@@ -853,6 +867,12 @@ export class UnifiedAPIClient extends BaseRestClient {
    * and unified requests to /api/ua/v2/unified/order/place-batch.
    * KuCoin documents the classic batch route; unified batch support is not confirmed in its docs.
    * Note: timeInForce supports 'RPI' value for Futures as of 2025.01.02.
+   *
+   * @deprecated KuCoin lists the documented Classic Pro V1 batch route under
+   * Abandoned Endpoints. For Classic spot use SpotClient.submitHFMultipleOrders();
+   * for Classic futures use FuturesClient.submitMultipleOrders(); for Classic
+   * margin use SpotClient.submitHFMarginOrder() per order. For UTA use
+   * {@link placeOrder} per order; the existing unified batch route is undocumented.
    */
   batchPlaceOrder(
     params: BatchPlaceOrderRequestUTA,
@@ -894,6 +914,11 @@ export class UnifiedAPIClient extends BaseRestClient {
   /**
    * Get Classic Order Details
    * Single order details on the classic account.
+   * Classic compatibility is in maintenance mode. For Classic use
+   * SpotClient.getHFOrderDetailsByOrderId()/getHFOrderDetailsByClientOid(),
+   * SpotClient.getHFMarginOrderByOrderId()/getHFMarginOrderByClientOid(), or
+   * FuturesClient.getOrderByOrderId()/getOrderByClientOrderId().
+   * For UTA use {@link getUnifiedOrderDetails}.
    */
   getClassicOrderDetails(
     params: GetOrderDetailsRequestUTA,
@@ -933,6 +958,10 @@ export class UnifiedAPIClient extends BaseRestClient {
   /**
    * Get Classic Open Order List
    * Open orders on the classic account.
+   * Classic compatibility is in maintenance mode. For Classic use
+   * SpotClient.getHFActiveOrdersPaginated(), SpotClient.getHFActiveMarginOrders()
+   * or FuturesClient.getOrders() with an active status.
+   * For UTA use {@link getUnifiedOpenOrderList}.
    */
   getClassicOpenOrderList(
     params: GetOpenOrderListRequestUTA,
@@ -972,6 +1001,9 @@ export class UnifiedAPIClient extends BaseRestClient {
   /**
    * Get Classic Order History
    * Order history on the classic account.
+   * Classic compatibility is in maintenance mode. For Classic use
+   * SpotClient.getHFCompletedOrders(), or FuturesClient.getOrders() with a
+   * completed status. For UTA use {@link getUnifiedOrderHistory}.
    */
   getClassicOrderHistory(
     params: GetOrderHistoryRequestUTA,
@@ -1010,6 +1042,9 @@ export class UnifiedAPIClient extends BaseRestClient {
   /**
    * Get Classic Trade History
    * Trade execution history on the classic account.
+   * Classic compatibility is in maintenance mode. For Classic use
+   * SpotClient.getHFFilledOrders(), SpotClient.getHFMarginFills() or
+   * FuturesClient.getFills(). For UTA use {@link getUnifiedTradeHistory}.
    */
   getClassicTradeHistory(
     params: GetTradeHistoryRequestUTA,
@@ -1031,6 +1066,8 @@ export class UnifiedAPIClient extends BaseRestClient {
    * Cancel Order
    * This interface can be used to cancel orders.
    * Note: ts (timestamp in nanoseconds) only effective for unified account mode.
+   * Classic compatibility is in maintenance mode; use the corresponding
+   * SpotClient/FuturesClient cancel-order methods for Classic trading.
    */
   cancelOrder(
     params: CancelOrderRequestUTA,
@@ -1048,6 +1085,9 @@ export class UnifiedAPIClient extends BaseRestClient {
    * This interface can be used for batch cancel orders (maximum 20 orders).
    * Note: tradeType required for Classic accounts only; ignored in UTA (UNIFIED) mode.
    * Note: ts (timestamp in nanoseconds) not supported for classic accounts.
+   * Classic compatibility is in maintenance mode. For Classic futures use
+   * FuturesClient.batchCancelOrders(); for spot/margin use the corresponding
+   * SpotClient single-order cancellation methods.
    */
   batchCancelOrders(
     params: BatchCancelOrdersRequestUTA,
@@ -1076,6 +1116,12 @@ export class UnifiedAPIClient extends BaseRestClient {
    * Call this interface to automatically cancel all orders of the set trading pair after the specified time.
    * Note: Order cancellation delay is between 0 and 10 seconds.
    * Note: timeout range: -1 (unset) or 5 <= timeout <= 86400 seconds.
+   *
+   * @deprecated KuCoin lists this Classic Pro V1 endpoint under Abandoned
+   * Endpoints. For Classic spot use SpotClient.cancelHFOrderAutoSetting().
+   * For UTA use {@link setUnifiedDCP}. UTA V2 has no symbol filter and can
+   * cancel all orders for the selected trade type (or all trade types);
+   * its minimum timeout is 10 seconds, not 5.
    */
   setDCP(
     params: SetDCPRequestUTA,
@@ -1087,11 +1133,39 @@ export class UnifiedAPIClient extends BaseRestClient {
    * Get DCP (Disconnection Protect / Deadman Switch) - Classic Only
    * Get automatic order cancellation settings.
    * If data is empty, it means DCP is not set.
+   *
+   * @deprecated KuCoin lists this Classic Pro V1 endpoint under Abandoned
+   * Endpoints. For Classic spot use SpotClient.cancelHFOrderAutoSettingQuery().
+   * For UTA use {@link getUnifiedDCP}, which takes no trade-type parameter
+   * and returns account-level settings (or null), not a symbol list.
    */
   getDCP(
     params: GetDCPRequestUTA,
   ): Promise<APISuccessResponse<DCPResponseUTA>> {
     return this.getPrivate('api/ua/v1/dcp/query', params);
+  }
+
+  /**
+   * Set DCP (Disconnection Protect / Deadman Switch) for a Unified Account.
+   * Configures automatic cancellation of all orders for the chosen trade type
+   * if the timeout expires without renewal or cancellation. Omitting tradeType
+   * or passing an empty string covers ALL trade types. There is no symbol filter.
+   * Timeout is -1 to unset, or 10 to 86400 seconds. Cancellation can be delayed
+   * by up to 10 seconds.
+   * @see https://www.kucoin.com/docs-new/v2/rest/ua/set-dcp
+   */
+  setUnifiedDCP(
+    params: SetUnifiedDCPRequestUTA,
+  ): Promise<APISuccessResponse<UnifiedDCPResponseUTA>> {
+    return this.postPrivate('api/ua/v2/account/set-dcp', params);
+  }
+
+  /**
+   * Get current Unified Account DCP settings. Returns data: null when unset.
+   * @see https://www.kucoin.com/docs-new/v2/rest/ua/get-dcp
+   */
+  getUnifiedDCP(): Promise<APISuccessResponse<UnifiedDCPResponseUTA | null>> {
+    return this.getPrivate('api/ua/v2/account/get-dcp');
   }
 
   /**
@@ -1162,7 +1236,10 @@ export class UnifiedAPIClient extends BaseRestClient {
    * Request account position tiers (risk limit) info.
    * Note: Currently only queries of classic - futures isolated margin are supported.
    *
-   * @deprecated Use {@link getClassicAccountPositionTiers} or {@link getUnifiedAccountPositionTiers}.
+   * @deprecated The Classic route is listed under Abandoned Endpoints;
+   * for Classic isolated futures use FuturesClient.getRiskLimitLevel().
+   * The existing unified route is retained for compatibility but is not
+   * documented as a V2 replacement.
    */
   getAccountPositionTiers(
     params: GetAccountPositionTiersRequestUTA,
@@ -1178,6 +1255,10 @@ export class UnifiedAPIClient extends BaseRestClient {
    * Get Classic Account Position Tiers
    * Classic account position tiers (risk limit).
    * Note: Currently only queries of classic - futures isolated margin are supported.
+   *
+   * @deprecated KuCoin lists this Pro V1 endpoint under Abandoned Endpoints.
+   * For Classic isolated futures use FuturesClient.getRiskLimitLevel().
+   * There is no documented one-to-one UTA V2 account-position-tier endpoint.
    */
   getClassicAccountPositionTiers(
     params: GetAccountPositionTiersRequestUTA,
