@@ -1,6 +1,6 @@
 {
   "name": "kucoin-api",
-  "version": "2.8.1",
+  "version": "2.8.2",
   "description": "Complete & robust KuCoin TypeScript, JavaScript & Node.js SDK for REST APIs and WebSockets, with full types and end-to-end tests.",
   "scripts": {
     "clean": "rm -rf dist",

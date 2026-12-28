@@ -522,6 +522,16 @@ export interface GetDCPRequestUTA {
   tradeType: 'SPOT' | 'FUTURES' | 'MARGIN';
 }
 
+/** Trade type for Unified Account V2 DCP; an empty value covers all types. */
+export type UnifiedDCPTradeTypeUTA = 'SPOT' | 'MARGIN' | 'FUTURES' | '';
+
+export interface SetUnifiedDCPRequestUTA {
+  /** Omit or pass an empty string to cover all trade types. */
+  tradeType?: UnifiedDCPTradeTypeUTA;
+  /** -1 unsets DCP; otherwise 10 to 86400 seconds. */
+  timeout: number;
+}
+
 /**
  * Position Endpoints
  */

@@ -858,6 +858,14 @@ export interface DCPResponseUTA {
   triggerTime: number; // Trigger cancellation time (in seconds)
 }
 
+/** UTA V2 account-level DCP configuration (not symbol-scoped). */
+export interface UnifiedDCPResponseUTA {
+  tradeType: 'SPOT' | 'MARGIN' | 'FUTURES' | '';
+  systemTime: number; // Seconds
+  timeout: number; // Seconds
+  triggerTime: number; // Seconds
+}
+
 /**
  * Position Response Types
  */
